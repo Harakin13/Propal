@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2E6FB8">
+    <title>Время выбирать! 🎮</title>
+
+    <!--
+  НАСТРОЙКА ПЕРЕД ЗАПУСКОМ:
+  1. В атрибуте action формы (ниже, тег <form>) замени "your-email@example.com"
+     на свой email или ключ FormSubmit (https://formsubmit.co/).
+  2. В скрытом поле "_next" замени ссылку на свою страницу благодарности,
+     либо просто удали это поле — тогда FormSubmit покажет свою стандартную страницу.
+  3. Замени тексты заголовков/описаний карточек на настоящие названия игр.
+-->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #1E2A44;
+            --paper: #FFF8EC;
+            --card: #FFFFFF;
+            --powder: #DCEFFC;
+            --sky: #6FB8EF;
+            --sky-deep: #2E6FB8;
+            --sun: #FFC857;
+            --text: #29405F;
+            --text-muted: #5B7699;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--paper);
+            font-family: 'Nunito', sans-serif;
+            color: var(--text);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* subtle comic dot-grid texture behind everything */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: .07;
+            background-image: radial-gradient(var(--ink) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* ---------- marquee ribbon ---------- */
+        .marquee {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            border-top: 3px solid var(--ink);
+            border-bottom: 3px solid var(--ink);
+            background: var(--sky-deep);
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 18s linear infinite;
+        }
+
+        .marquee-track span {
+            padding: 10px 22px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--paper);
+            white-space: nowrap;
+        }
+
+        .marquee-track span.accent {
+            color: var(--sun);
+        }
+
+        @keyframes marqueeScroll {
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ---------- layout ---------- */
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px max(20px, env(safe-area-inset-right)) 70px max(20px, env(safe-area-inset-left));
+        }
+
+        .intro {
+            position: relative;
+            text-align: center;
+            padding-top: 6px;
+        }
+
+        .title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: clamp(26px, 8vw, 52px);
+            line-height: 1;
+            letter-spacing: .01em;
+            margin: 0;
+            color: var(--sky-deep);
+            text-shadow: 3px 3px 0 var(--ink), 6px 6px 0 var(--sun);
+        }
+
+        .title .wave {
+            display: inline-block;
+            animation: wiggle 2.4s ease-in-out infinite;
+            transform-origin: 70% 70%;
+            text-shadow: none;
+        }
+
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            20% {
+                transform: rotate(-12deg);
+            }
+
+            40% {
+                transform: rotate(10deg);
+            }
+
+            60% {
+                transform: rotate(-6deg);
+            }
+
+            80% {
+                transform: rotate(4deg);
+            }
+        }
+
+        .sticker {
+            position: absolute;
+            padding: 8px 14px;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            box-shadow: 3px 3px 0 var(--ink);
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .sticker-left {
+            top: -4px;
+            left: -6px;
+            background: var(--sun);
+            color: var(--ink);
+            animation: bobLeft 3.2s ease-in-out infinite;
+        }
+
+        .sticker-right {
+            bottom: 6px;
+            right: -10px;
+            background: var(--powder);
+            color: var(--sky-deep);
+            animation: bobRight 3.2s ease-in-out infinite;
+            animation-delay: -1.4s;
+        }
+
+        @keyframes bobLeft {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-6deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(-6deg);
+            }
+        }
+
+        @keyframes bobRight {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(5deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(5deg);
+            }
+        }
+
+        @media (max-width:560px) {
+            .sticker {
+                display: none;
+            }
+        }
+
+        .intro-note {
+            position: relative;
+            margin: 22px auto 0;
+            max-width: 600px;
+            background: var(--card);
+            border: 3px solid var(--ink);
+            border-radius: 22px;
+            padding: 18px 22px;
+            box-shadow: 6px 6px 0 var(--sky-deep);
+            transform: rotate(-1deg);
+        }
+
+        .intro-note p {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        /* ---------- cards grid ---------- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+            margin: 40px 0 30px;
+        }
+
+        @media (min-width:600px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card-custom {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (min-width:900px) {
+            .cards-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .card {
+            position: relative;
+            background: var(--card);
+            border: 3px solid var(--ink);
+            border-radius: 24px;
+            padding: 26px 20px;
+            text-align: center;
+            cursor: grab;
+            user-select: none;
+            touch-action: manipulation;
+            box-shadow: 5px 5px 0 var(--ink);
+            transform: rotate(0deg);
+            transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .card:nth-child(1) {
+            transform: rotate(-1.5deg);
+            background: var(--powder);
+        }
+
+        .card:nth-child(2) {
+            transform: rotate(1.2deg);
+        }
+
+        .card:nth-child(3) {
+            transform: rotate(-1deg);
+            background: var(--powder);
+        }
+
+        .card:nth-child(4) {
+            transform: rotate(1.6deg);
+        }
+
+        #customCard {
+            transform: rotate(0deg);
+            background: var(--card);
+        }
+
+        /* hover только там, где есть настоящая мышь — иначе на тачскринах
+     стиль "залипает" после тапа до следующего касания */
+        @media (hover:hover) and (pointer:fine) {
+            .card:hover {
+                transform: rotate(0deg) translateY(-6px);
+                box-shadow: 8px 8px 0 var(--ink);
+                border-color: var(--sky-deep);
+            }
+        }
+
+        /* тактильный отклик под палец: карточка чуть "приседает" на тапе */
+        .card:active {
+            cursor: grabbing;
+            transform: scale(.97);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        .card:focus-visible {
+            outline: 3px solid var(--sky-deep);
+            outline-offset: 4px;
+        }
+
+        .card.selected {
+            background: var(--powder);
+            border-color: var(--sky-deep);
+            transform: rotate(0deg) translateY(-6px) scale(1.04);
+            box-shadow: 8px 8px 0 var(--ink), 14px 14px 0 var(--sky-deep);
+            z-index: 5;
+        }
+
+        .card.pick {
+            animation: pickUp .35s ease-out;
+            z-index: 10;
+        }
+
+        @keyframes pickUp {
+            0% {
+                transform: scale(1) translateY(0) rotate(0deg);
+            }
+
+            60% {
+                transform: scale(1.09) translateY(-12px) rotate(0deg);
+                box-shadow: 10px 10px 0 var(--ink), 16px 16px 0 var(--sky-deep);
+            }
+
+            100% {
+                transform: scale(1.04) translateY(-6px) rotate(0deg);
+            }
+        }
+
+        .icon-badge {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .card h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 19px;
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .check-badge {
+            position: absolute;
+            top: -14px;
+            right: -14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--sun);
+            border: 2px solid var(--ink);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 3px 3px 0 var(--ink);
+            opacity: 0;
+            transform: scale(0) rotate(-25deg);
+            transition: opacity .3s ease, transform .3s ease;
+        }
+
+        .card.selected .check-badge {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* custom card input */
+        .custom-input-wrap {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            margin-top: 0;
+            transition: max-height .35s ease, opacity .3s ease, margin-top .35s ease;
+        }
+
+        .custom-input-wrap.open {
+            max-height: 80px;
+            opacity: 1;
+            margin-top: 14px;
+        }
+
+        #customInput {
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            color: var(--text);
+            outline: none;
+            text-align: center;
+            touch-action: manipulation;
+            box-shadow: 3px 3px 0 var(--ink);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        #customInput:focus {
+            border-color: var(--sky-deep);
+            box-shadow: 4px 4px 0 var(--sky-deep);
+        }
+
+        #customInput::placeholder {
+            color: var(--text-muted);
+            opacity: .7;
+        }
+
+        /* ---------- submit ---------- */
+        .form-footer {
+            text-align: center;
+        }
+
+        .submit-btn {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            font-size: 17px;
+            color: var(--ink);
+            background: var(--sun);
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 16px 42px;
+            cursor: pointer;
+            box-shadow: 6px 6px 0 var(--ink);
+            opacity: 0;
+            transform: translateY(14px) scale(.96);
+            pointer-events: none;
+            touch-action: manipulation;
+            transition: opacity .35s ease, transform .3s ease, box-shadow .15s ease, filter .2s ease;
+        }
+
+        .submit-btn.shown {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        @media (hover:hover) and (pointer:fine) {
+            .submit-btn:not(:disabled):hover {
+                transform: translate(3px, 3px);
+                box-shadow: 3px 3px 0 var(--ink);
+            }
+        }
+
+        .submit-btn:not(:disabled):active {
+            transform: translate(6px, 6px);
+            box-shadow: 0 0 0 var(--ink);
+        }
+
+        .submit-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            box-shadow: 4px 4px 0 var(--ink);
+            filter: grayscale(.2);
+        }
+
+        .submit-btn:focus-visible {
+            outline: 3px solid var(--sky-deep);
+            outline-offset: 4px;
+        }
+
+        .hint {
+            margin: 16px 0 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: color .2s ease;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 44px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            opacity: .8;
+        }
+
+        /* ---------- тонкая подстройка под телефоны ---------- */
+        @media (max-width:600px) {
+            .page {
+                padding-top: 28px;
+                /* снизу оставляем место и под home-indicator на iPhone */
+                padding-bottom: calc(50px + env(safe-area-inset-bottom));
+            }
+
+            .cards-grid {
+                gap: 18px;
+                margin: 34px 0 26px;
+            }
+        }
+
+        @media (max-width:480px) {
+
+            /* кнопка во всю ширину — так проще попасть пальцем и она читается
+       как главный призыв к действию на маленьком экране */
+            .submit-btn {
+                width: 100%;
+                max-width: 340px;
+            }
+        }
+
+        @media (max-width:380px) {
+            .card {
+                padding: 20px 16px;
+                border-radius: 20px;
+            }
+
+            .icon-badge {
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+                margin-bottom: 12px;
+            }
+
+            .card h2 {
+                font-size: 17px;
+            }
+
+            .card p {
+                font-size: 13.5px;
+            }
+
+            .check-badge {
+                top: -10px;
+                right: -10px;
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+
+            .intro-note {
+                padding: 16px 18px;
+            }
+
+            .intro-note p {
+                font-size: 14.5px;
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <span>🕹️ Голосуем</span><span class="accent">✦</span>
+            <span>Твой голос решает</span><span class="accent">✦</span>
+            <span>Новая игра уже скоро</span><span class="accent">✦</span>
+            <span>🕹️ Голосуем</span><span class="accent">✦</span>
+            <span>Твой голос решает</span><span class="accent">✦</span>
+            <span>Новая игра уже скоро</span><span class="accent">✦</span>
+        </div>
+    </div>
+
+    <main class="page">
+
+        <header class="intro">
+            <span class="sticker sticker-left">Новинка ✦</span>
+            <span class="sticker sticker-right">Голосуй смело</span>
+
+            <h1 class="title">Время выбирать!<span class="wave"> 🎮</span></h1>
+            <div class="intro-note">
+                <p>
+                    Сори, что вообще не пишу и пропал с радаров... Я просто сегодня сдавал гос.экзамен (типа
+                    ЕГЭшочки)... и завалил его... (не в постель, к сожалению! Кхм-кхм) Короче, словил лютую депрессию. НО!
+                    Так как теперь время освободилось, я сажусь за обещанные игры... ведь я же ОБЕЩАААААААЛ!!! Ну и
+                    параллельно допиливаю нашу секретную базу для общения - только для нас двоих. Продумал всё ТААААК,
+                    что никто и никак не спалит, даже если будешь кидать фото... ОБЫЧНЫЕ!!! (Хотя необычные тоже можно
+                    😉). Завтра берусь за код, а пока - выбирай, что делаем первым!
+                </p>
+            </div>
+        </header>
+
+        <form class="vote-form" id="voteForm" action="https://formsubmit.co/bd44a2db14ae0fdd32c06d431ccce699"
+            method="POST">
+            <!-- служебные поля FormSubmit -->
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_subject" value="🎮 Новый голос за мини-игру!">
+            <input type="hidden" name="_next" value="https://harakin13.github.io/Propal/">
+            <input type="hidden" name="Выбор" id="selectedChoice" value="" required>
+
+            <div class="cards-grid">
+
+                <div class="card" tabindex="0" role="button" aria-pressed="false">
+                    <div class="icon-badge">🦖</div>
+                    <h2>Тот самый Динозаврик</h2>
+                    <p>Классика бессмертна:3 Прыгаем, уворачиваемся, бьем рекорды!</p>
+                    <span class="check-badge" aria-hidden="true">✓</span>
+                </div>
+
+                <div class="card" tabindex="0" role="button" aria-pressed="false">
+                    <div class="icon-badge">🦅</div>
+                    <h2>Снайпер в небе</h2>
+                    <p>По небу летают птички, по центру экрана - прицел. Нажимаешь на кнопку, стреляешь, пытаешься попасть. Чистый ЭКШОН!</p>
+                    <span class="check-badge" aria-hidden="true">✓</span>
+                </div>
+
+                <div class="card" tabindex="0" role="button" aria-pressed="false">
+                    <div class="icon-badge">🍕</div>
+                    <h2>Идеальная пицца</h2>
+                    <p>Симулятор перфекциониста. Нужно нарезать пиццу максимально ровными кусками. Одно неверное движение - и всё испорчено!</p>
+                    <span class="check-badge" aria-hidden="true">✓</span>
+                </div>
+
+                <div class="card" tabindex="0" role="button" aria-pressed="false">
+                    <div class="icon-badge">🤫</div>
+                    <h2>Секретный Чатик</h2>
+                    <p>То самое непробиваемое приложение для общения. А все игры - можно уже после него))</p>
+                    <span class="check-badge" aria-hidden="true">✓</span>
+                </div>
+
+                <div class="card card-custom" id="customCard" tabindex="0" role="button" aria-pressed="false">
+                    <div class="icon-badge">✍️</div>
+                    <h2>Своя идея</h2>
+                    <p>Есть идея получше? Пиши прямо сюда!</p>
+                    <div class="custom-input-wrap" id="customInputWrap">
+                        <input type="text" id="customInput" placeholder="Напиши свою идею тут…" aria-label="Своя идея"
+                            maxlength="80">
+                    </div>
+                    <span class="check-badge" aria-hidden="true">✓</span>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                <button type="submit" class="submit-btn" id="submitBtn" disabled>Отправить выбор 💌</button>
+                <p class="hint" id="hintText">Выбери один из вариантов выше ↑</p>
+            </div>
+        </form>
+
+        <p class="footer-note">Голосование открыто до следующего апдейта 🔔</p>
+
+    </main>
+
+    <script>
+        const cards = Array.from(document.querySelectorAll('.card'));
+        const customCard = document.getElementById('customCard');
+        const customInput = document.getElementById('customInput');
+        const customInputWrap = document.getElementById('customInputWrap');
+        const selectedChoice = document.getElementById('selectedChoice');
+        const submitBtn = document.getElementById('submitBtn');
+        const hintText = document.getElementById('hintText');
+
+        function updateSubmitState() {
+            const isCustom = customCard.classList.contains('selected');
+            const isValid = isCustom
+                ? customInput.value.trim().length > 0
+                : selectedChoice.value.trim().length > 0;
+
+            submitBtn.disabled = !isValid;
+
+            if (isValid) {
+                hintText.textContent = 'Отлично! Можно отправлять 🎉';
+            } else if (isCustom) {
+                hintText.textContent = 'Напиши свою идею, чтобы продолжить ✍️';
+            } else {
+                hintText.textContent = 'Выбери один из вариантов выше ↑';
+            }
+        }
+
+        function selectCard(card) {
+            cards.forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
+
+            card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
+            submitBtn.classList.add('shown');
+
+            // restart the "pick up" animation even if clicked again
+            card.classList.remove('pick');
+            void card.offsetWidth;
+            card.classList.add('pick');
+
+            if (card === customCard) {
+                customInputWrap.classList.add('open');
+                selectedChoice.value = customInput.value.trim();
+                window.setTimeout(() => customInput.focus(), 260);
+            } else {
+                customInputWrap.classList.remove('open');
+                customInput.value = '';
+                selectedChoice.value = card.querySelector('h2').textContent.trim();
+            }
+
+            updateSubmitState();
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => selectCard(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectCard(card);
+                }
+            });
+        });
+
+        // clicking/typing inside the input shouldn't re-trigger card selection logic
+        customInput.addEventListener('click', (e) => e.stopPropagation());
+        customInput.addEventListener('keydown', (e) => e.stopPropagation());
+        customInput.addEventListener('input', () => {
+            selectedChoice.value = customInput.value.trim();
+            updateSubmitState();
+        });
+    </script>
+
+</body>
+
+</html>
